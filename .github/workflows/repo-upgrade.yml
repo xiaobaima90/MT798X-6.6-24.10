@@ -1,0 +1,47 @@
+name: Repo Auto Upgrade (No Build)
+
+on:
+  workflow_dispatch: # 支持随时在网页端手动点击运行
+  schedule:
+    # 每周一北京时间凌晨 03:00 自动运行一次，保持仓库活跃并检查上游源
+    - cron: '0 19 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade-check:
+    name: Update Cache Key & Verify Feeds
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: openwrt-24.10-6.6
+
+      - name: Install Minimal Dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential file flex gawk gettext git libncurses-dev libssl-dev python3 unzip wget zlib1g-dev
+
+      - name: Update & Install Feeds (Verify Upstream)
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Verify Defconfig Compatibility
+        run: |
+          [ -e defconfig/mt7986-ruijie-lite.config ] && cp defconfig/mt7986-ruijie-lite.config .config
+          make defconfig
+
+      - name: Refresh Cache Control & Keep Repo Active
+        run: |
+          mkdir -p .github/workflows
+          date -u +"%Y-%m-%d %H:%M:%S UTC" > .github/workflows/cache-control
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/cache-control
+          git commit -m "chore: refresh cache-control & verify upstream feeds" || exit 0
+          git push origin openwrt-24.10-6.6
