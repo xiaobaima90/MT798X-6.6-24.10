@@ -125,7 +125,13 @@ jobs:
     - name: Load Configuration
       id: load-config
       run: |
-        [ -e defconfig/mt7986.config ] && cp defconfig/mt7986.config .config
+        if [ -e defconfig/mt7986-ruijie-max.config ]; then
+          cp defconfig/mt7986-ruijie-max.config .config
+        else
+          echo "未找到 defconfig/mt7986-ruijie-max.config，当前 defconfig 目录内容："
+          ls -la defconfig/
+          exit 1
+        fi
 
     - name: Make Compile Configuration
       id: make-compile-config
@@ -258,7 +264,13 @@ jobs:
     - name: Load Configuration
       id: load-config
       run: |
-        [ -e defconfig/mt7986-ruijie-max.config ] && cp defconfig/mt7986-ruijie-max.config .config
+        if [ -e defconfig/mt7986-ruijie-max.config ]; then
+          cp defconfig/mt7986-ruijie-max.config .config
+        else
+          echo "未找到 defconfig/mt7986-ruijie-max.config，当前 defconfig 目录内容："
+          ls -la defconfig/
+          exit 1
+        fi
 
     - name: Make Compile Configuration
       id: make-compile-config
