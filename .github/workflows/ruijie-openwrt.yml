@@ -114,9 +114,9 @@ jobs:
               sed -i "s/^PKG_RELEASE:=.*/PKG_RELEASE:=1/g" "$SB_DIR/Makefile"
               sed -i "s/^PKG_HASH:=.*/PKG_HASH:=skip/g" "$SB_DIR/Makefile"
               rm -rf "$SB_DIR/patches"
-              # 剔除 with_tailscale 和 with_wireguard
-              sed -i 's/with_tailscale,\?//g; s/with_wireguard,\?//g; s/,\+/,/g; s/,*$//g' "$SB_DIR/Makefile"
-              grep -E "^(PKG_VERSION|PKG_RELEASE|PKG_HASH|PKG_SOURCE_URL|GO_PKG_TAGS)" "$SB_DIR/Makefile" || true
+              # 仅在 TAGS 行内剔除 with_tailscale 和 with_wireguard
+              sed -i '/TAGS/s/with_tailscale,\?//g; /TAGS/s/with_wireguard,\?//g; /TAGS/s/,\+/,/g; /TAGS/s/,$//g; /TAGS/s/:=,/ := /g' "$SB_DIR/Makefile"
+              grep -E "^(PKG_VERSION|PKG_RELEASE|PKG_HASH|PKG_SOURCE_URL|GO_PKG_TAGS|.*TAGS)" "$SB_DIR/Makefile" || true
             fi
           fi
 
@@ -264,9 +264,9 @@ jobs:
               sed -i "s/^PKG_RELEASE:=.*/PKG_RELEASE:=1/g" "$SB_DIR/Makefile"
               sed -i "s/^PKG_HASH:=.*/PKG_HASH:=skip/g" "$SB_DIR/Makefile"
               rm -rf "$SB_DIR/patches"
-              # 剔除 with_tailscale 和 with_wireguard
-              sed -i 's/with_tailscale,\?//g; s/with_wireguard,\?//g; s/,\+/,/g; s/,*$//g' "$SB_DIR/Makefile"
-              grep -E "^(PKG_VERSION|PKG_RELEASE|PKG_HASH|PKG_SOURCE_URL|GO_PKG_TAGS)" "$SB_DIR/Makefile" || true
+              # 仅在 TAGS 行内剔除 with_tailscale 和 with_wireguard
+              sed -i '/TAGS/s/with_tailscale,\?//g; /TAGS/s/with_wireguard,\?//g; /TAGS/s/,\+/,/g; /TAGS/s/,$//g; /TAGS/s/:=,/ := /g' "$SB_DIR/Makefile"
+              grep -E "^(PKG_VERSION|PKG_RELEASE|PKG_HASH|PKG_SOURCE_URL|GO_PKG_TAGS|.*TAGS)" "$SB_DIR/Makefile" || true
             fi
           fi
 
